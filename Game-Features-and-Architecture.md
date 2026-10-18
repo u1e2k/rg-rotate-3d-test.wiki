@@ -107,3 +107,28 @@ func dismount_player() -> void:
 - **ノイズバースト (Noise Burst)**: `randf_range(-1.0, 1.0)` と減衰エンベロープによる衝撃音（着弾音、足音、爆発音）。
 - **アルペジオ (Arpeggio)**: 矩形波＋正弦波のコード分散和音（コイン取得チャイム、端末起動音、クリアファンファーレ）。
 - **メリット**: アプリサイズ極小、読み込み遅延ゼロ、外部ライセンスフリー。
+
+---
+
+## 5. 共通ポーズ＆設定メニュー・フレームワーク (`CommonPauseMenu`)
+
+複数のテストモードや別ゲーム間で、**設定変更・安全なポーズ・モード選択への復帰** を 100% 確実に共有するための自律型コンポーネントです（`scenes/pause_menu.tscn` / `scripts/pause_menu.gd`）。
+
+### A. 設計の特徴
+1. **完全自律動作**:
+   - `CommonPauseMenu` は自身で Start ボタン（`JOY_BUTTON_START = 6`）や B ボタンを監視し、ポーズ（`get_tree().paused = true`）と開閉を自動管理。各ステージ側のスクリプトに個別実装する必要がありません。
+2. **物理ボタン直結ナビゲーション**:
+   - 十字キー（▲▼）で項目移動、◀▶で感度スライダー調整、[A]決定、[B]閉じる、[Start]閉じる を物理ボタン番号で直接判定。フォーカス項目の誤作動を防ぎます。
+3. **安全なシーン遷移（ランチャー復帰）**:
+   - 「🏠 モード選択へ戻る」ボタンを押した際、ポーズ状態の解除（`get_tree().paused = false`）を確実に行ってからランチャー画面へ遷移するため、フリーズや前シーンの残留が発生しません。
+4. **導入方法**:
+   - 任意の 3D シーンに `scenes/pause_menu.tscn` をインスタンス配置するだけ：
+     ```gdscript
+     @onready var pause_menu: CommonPauseMenu = $PauseMenu
+
+     func _ready() -> void:
+         pause_menu.settings_changed.connect(func():
+             player.apply_settings() # 感度変更を即時反映
+         )
+     ```
+
