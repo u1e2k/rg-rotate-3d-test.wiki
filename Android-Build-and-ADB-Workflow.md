@@ -81,20 +81,20 @@ adb install -r build/rg-rotate-test.apk
 Godot 4 のデフォルト MainActivity を指定して起動します：
 ```powershell
 # パッケージ名とメインアクティビティを指定
-adb shell am start -n "org.godotengine.rgrotate3dtest/com.godot.game.GodotApp"
+adb shell am start -n "com.anbernic.rgrotate.test3d/com.godot.game.GodotApp"
 ```
 
 ### 停止（強制終了）
 ```powershell
-adb shell am force-stop org.godotengine.rgrotate3dtest
+adb shell am force-stop com.anbernic.rgrotate.test3d
 ```
 
 ### ワンライナー（ビルド → インストール → 起動）
 開発サイクルを爆速にする PowerShell スクリプト例：
 ```powershell
-& godot --headless --export-debug "Android" build/game.apk && `
-adb install -r build/game.apk && `
-adb shell am start -n "org.godotengine.rgrotate3dtest/com.godot.game.GodotApp"
+& godot --headless --export-debug "Android" build/rg_rotate_3d_test.apk && `
+adb install -r build/rg_rotate_3d_test.apk && `
+adb shell am start -n "com.anbernic.rgrotate.test3d/com.godot.game.GodotApp"
 ```
 
 ---
@@ -149,7 +149,7 @@ adb shell rm /sdcard/demo.mp4
 
 | 症状 | 原因 | 対処法 |
 |---|---|---|
-| **`INSTALL_FAILED_UPDATE_INCOMPATIBLE`** | 前回のビルドとキーストア署名が異なる | `adb uninstall org.godotengine.rgrotate3dtest` で一度アンインストール |
+| **`INSTALL_FAILED_UPDATE_INCOMPATIBLE`** | 前回のビルドとキーストア署名が異なる | `adb uninstall com.anbernic.rgrotate.test3d` で一度アンインストール |
 | **起動直後にクラッシュする** | スクリプトのエラー、または Vulkan 非対応ドライバクラッシュ | `adb logcat -d -s godot:*` でスタックトレースを確認。レンダラーを `gl_compatibility` に変更 |
 | **`device unauthorized`** | RG Rotate 側で USB デバッグの許可ダイアログが未承認 | RG Rotate の画面を見て「このコンピュータからのデバッグを常に許可」をタップ |
 | **テクスチャがピンク/紫または真っ黒** | インポート形式や圧縮（ETC2/ASTC/VRAM）の不整合 | プロジェクト設定のテクスチャインポート設定を確認し、再インポートを実行 |
