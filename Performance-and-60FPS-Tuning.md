@@ -1,0 +1,75 @@
+# パフォーマンス＆60 FPS描画チューニング (Performance & 60 FPS Tuning)
+
+ANBERNIC RG Rotate は **Unisoc Tiger T618 SoC**（ARM Mali-G52 MP2 GPU、Android 12）を搭載しています。
+Godot 4 で3Dシーンを構築する際、デフォルト設定のままでは約40 FPSまで低下してカクつきが生じますが、本プロジェクトのチューニングを適用することで **安定した 60〜61 FPS** を実現できます。
+
+---
+
+## 1. レンダリング方式の比較ベンチマーク
+
+| 項目 | `mobile` (Vulkan Mobile) | `gl_compatibility` (OpenGL ES 3.0) |
+|---|---|---|
+| **実機フレームレート** | **約 38〜42 FPS** (カクつき頻発) | **安定 60〜61 FPS** (極めて滑らか) |
+| **起動・シェーダー初回負荷** | パイプラインコンパイルによる引っかかり大 | 即座に起動、フレーム落ちなし |
+| **発熱・バッテリー消費** | 高め | 低発熱・高効率 |
+| **判定** | ❌ **非推奨** | ⭕ **RG Rotate 3Dの最適解** |
+
+### 設定方法 (`project.godot`)
+```ini
+[rendering]
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/vram_compression/import_etc2_astc=true
+```
+
+> [!NOTE]
+> **なぜ Mali-G52 では OpenGL ES 3.0 の方が圧倒的に速いのか？**  
+> Android 12世代の Unisoc T618 に搭載されている Mali-G52 ドライバは、Vulkan実装のオーバーヘッドが大きく、Godot 4 の Vulkan Mobile バックエンドとの組み合わせではコマンドバッファのフラッシュやパイプライン切り替えコストが増大します。  
+> 一方、Mali-G52 のハードウェアアーキテクチャは OpenGL ES 3.0 / 3.2 向けに高度に成熟しており、`gl_compatibility` を選択することでGPUのフル性能（60 FPS張り付き）を引き出せます。
+
+---
+
+## 2. WorldEnvironment & ポストプロセス設定
+
+3Dシーンの背景や光彩を司る `WorldEnvironment` は、モバイルGPUのフィルレートを直撃します。
+
+### A. Glow (ブルーム・光彩効果) は必ず OFF にする
+```gdscript
+# WorldEnvironment の Environment リソース
+glow_enabled = false
+```
+- **理由**: Glow はフルスクリーンサイズの複数段ガウスぼかしバッファを作成・サンプリングするため、Mali-G52 では **Glowを有効化するだけで約 15〜20 FPS低下** します。
+- **代替表現**: エミッション素材（`emission_enabled = true`）や OmniLight3D の光を直接オブジェクトや地面に当てることで、Glowなしでも十分に鮮やかでサイバー感のある発光表現が可能です。
+
+### B. Tonemap Mode 2 (Filmic) の推奨
+```gdscript
+tonemap_mode = 2 # Filmic
+```
+- Tonemap Mode はピクセルシェーダーの終端で行われる計算であるため、モバイルでも負荷はほぼゼロです。
+- `Filmic`（または `ACES`）を選択することで、白飛びを抑えつつ鮮やかなコントラストが得られ、画面のプレミアム感が劇的に向上します。
+
+### C. 太陽光ディレクショナルシャドウの最適化
+```ini
+[DirectionalLight3D]
+shadow_enabled = true
+shadow_bias = 0.04
+directional_shadow_max_distance = 60.0
+```
+- シャドウの最大描画距離（`directional_shadow_max_distance`）を `60.0m` 程度に制限することで、遠景の無駄なデプス描画パスを削減し、CPU/GPU帯域を節約します。
+
+---
+
+## 3. 画面解像度とビューポート設定
+
+RG Rotate のディスプレイは **720 × 720 ピクセル（1:1 正方形）** です。
+
+```ini
+[display]
+window/size/viewport_width=720
+window/size/viewport_height=720
+window/stretch/mode="canvas_items"
+window/stretch/aspect="keep"
+```
+
+- **`canvas_items` + `keep`**: 画面のアスペクト比を維持しながら、UI要素を高解像度かつシャープに描画します。
+- **カメラFOV**: 通常の16:9横長画面用のFOV（75°等）のままだと、1:1画面では左右の視界が極端に狭まります。三人称カメラのFOVは **68°〜72°** が最も距離感・視界ともに良好です。
