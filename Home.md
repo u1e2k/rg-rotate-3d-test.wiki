@@ -32,8 +32,11 @@
 4. **[ゲーム機能とシステム設計 (Game Features & Architecture)](Game-Features-and-Architecture)**
    - 汎用インタラクティブ・システム（`Interactable` 基底クラス設計）
    - 乗り物・飛行機（Airplane）の3Dフライト物理とカメラ切り替え
+   - 三國無双ライク 大群ワラワラベンチマーク（MultiMesh 1 Draw Call・円形押し合いAI）
+   - スターフォックス / Elite風 宇宙ドッグファイト（3D無重力フライト・自動ロックオンHUD・小惑星帯）
    - 破壊可能ターゲット（DestructibleTarget）と剛体破片シミュレーション
    - 外部音声ファイル不要のプロシージャル音響エンジン（`AudioStreamWAV` 合成）
+   - 共通ポーズ＆設定メニュー・フレームワーク (`CommonPauseMenu`)
 
 5. **[Android ビルド＆実機デプロイワークフロー (Android Build & ADB Workflow)](Android-Build-and-ADB-Workflow)**
    - Godot 4 コンソールによるヘッドレス APK エクスポート
@@ -42,6 +45,16 @@
    - ドキュメント画像ディレクトリの `.gdignore` 管理ルール
 
 ---
+
+## 🎮 実機検証済マルチモード・ベンチマークスイート
+
+本プロジェクトは起動時に **モード選択ハブ (Launcher Hub)** が立ち上がり、十字キーとAボタンで各検証モードを即座に切り替え可能です：
+
+| 1. 基本3Dアクション & フライト | 2. 三國無双 大群ベンチマーク | 3. 宇宙ドッグファイト (60 FPS) |
+| :---: | :---: | :---: |
+| ![Mode 1](images/screenshot.png) | ![Mode 2](images/screenshot_musou.png) | ![Mode 3](images/screenshot_space_dogfight.png) |
+| 十字キー旋回、階段昇降、リフト、物理ブロック、飛行機搭乗テスト | MultiMesh 1 Draw Call、100体兵士密集、薙ぎ払い吹っ飛ばし | 3D無重力フライト、自動ロックオンHUD、ホーミングミサイル、敵機AI |
+
 
 ## 🎯 対象ハードウェア仕様
 
