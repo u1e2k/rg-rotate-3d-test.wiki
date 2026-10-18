@@ -35,6 +35,7 @@
    - 三國無双ライク 大群ワラワラベンチマーク（MultiMesh 1 Draw Call・円形押し合いAI）
    - スターフォックス / Elite風 宇宙ドッグファイト（3D無重力フライト・自動ロックオンHUD・小惑星帯）
    - オープンワールド・広大マップ＆LODベンチマーク（5×5チャンクストリーミング・MultiMesh植生・4輪バギー）
+   - ダンジョン探索＆ボスバトル・動的ライティング検証（Z注目ロックオン・無敵ステップ回避・巨大ゴーレムボス）
    - 破壊可能ターゲット（DestructibleTarget）と剛体破片シミュレーション
    - 外部音声ファイル不要のプロシージャル音響エンジン（`AudioStreamWAV` 合成）
    - 共通ポーズ＆設定メニュー・フレームワーク (`CommonPauseMenu`)
@@ -60,6 +61,11 @@
 | :---: | :---: |
 | ![Mode 3](images/screenshot_space_dogfight.png) | ![Mode 4](images/screenshot_openworld_live.png) |
 | 3D無重力フライト、自動ロックオンHUD、誘導ミサイル、敵機AI | 25チャンクストリーミング、高低LODメッシュ、MultiMesh植生、4輪バギー走破 |
+
+| 5. ダンジョン探索 & 巨大ゴーレムボス (60 FPS) |
+| :---: |
+| ![Mode 5](images/screenshot_dungeon_live.png) |
+| 石造りダンジョン回廊、動的光源ストレステスト、Z注目ロックオン、緊急無敵ステップ回避、予兆衝撃波リングを放つ大型ボスAI |
 
 
 ## 🎯 対象ハードウェア仕様
