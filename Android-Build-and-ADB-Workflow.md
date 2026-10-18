@@ -78,10 +78,9 @@ adb install -r build/rg-rotate-test.apk
 ```
 
 ### アプリの自動起動
-Godot 4 のデフォルト MainActivity を指定して起動します：
+Godot 4 のデフォルトテンプレートではアクティビティが外部非公開 (`exported="false"`) になっているため、以下の `monkey` コマンドでランチャー経由起動します（または実機ホーム画面の「RG Rotate 3D Test」アプリアイコンをタップ）：
 ```powershell
-# パッケージ名とメインアクティビティを指定
-adb shell am start -n "com.anbernic.rgrotate.test3d/com.godot.game.GodotApp"
+adb shell monkey -p com.anbernic.rgrotate.test3d -c android.intent.category.LAUNCHER 1
 ```
 
 ### 停止（強制終了）
@@ -94,7 +93,7 @@ adb shell am force-stop com.anbernic.rgrotate.test3d
 ```powershell
 & godot --headless --export-debug "Android" build/rg_rotate_3d_test.apk && `
 adb install -r build/rg_rotate_3d_test.apk && `
-adb shell am start -n "com.anbernic.rgrotate.test3d/com.godot.game.GodotApp"
+adb shell monkey -p com.anbernic.rgrotate.test3d -c android.intent.category.LAUNCHER 1
 ```
 
 ---
